@@ -33,13 +33,19 @@ if [ -z "${APP_KEY}" ] || [[ "${APP_KEY}" != base64:* ]]; then
     APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
 fi
 
+PUBLIC_URL="${RENDER_EXTERNAL_URL:-${APP_URL:-}}"
+if [ -z "${PUBLIC_URL}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN}" ]; then
+    PUBLIC_URL="https://${RAILWAY_PUBLIC_DOMAIN}"
+fi
+PUBLIC_URL="${PUBLIC_URL:-http://localhost}"
+
 # Write runtime .env so Apache mod_php and artisan CLI share the exact same config and APP_KEY
 cat > /var/www/html/.env <<EOF
 APP_NAME="${APP_NAME}"
 APP_ENV=${APP_ENV}
 APP_KEY=${APP_KEY}
 APP_DEBUG=${APP_DEBUG}
-APP_URL=${RENDER_EXTERNAL_URL:-${APP_URL:-http://localhost}}
+APP_URL=${PUBLIC_URL}
 APP_LOCALE=${APP_LOCALE}
 APP_FALLBACK_LOCALE=${APP_FALLBACK_LOCALE}
 LOG_CHANNEL=${LOG_CHANNEL}
